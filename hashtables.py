@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 
 TABLE_LENGTH = 5
 
-class node:
+class Node:
     def __init__(self, value, ptr=None):
         self._value = value
         self._ptr=ptr
@@ -29,20 +29,19 @@ class node:
     def __repr__(self):
         return f"[{self._value} | {self._ptr}]"
     
-class table(ABC):
+class Table(ABC):
     def __init__(self, initial_length = TABLE_LENGTH):
         self._table = []
         
         #fill table with initial_length amount of empty nodes
         for i in range(initial_length):
-            self._table.append(node(f'b{i}'))
+            self._table.append(Node(f'b{i}'))
         
         #set max length
         self._length = initial_length
         self._count = 0
 
     def insert(self, item):
-
         #used for inserting evey value in a list or not
         if not isinstance(item, list):
 
@@ -52,7 +51,6 @@ class table(ABC):
             slot = item % self._length
             self._collision_method(slot, item)
             self._count += 1
-
         else:
             for val in item:
                 #check if size is > load factor then resize
@@ -83,7 +81,7 @@ class table(ABC):
         self._length *= 2
 
         #create new empty table
-        self._table = [node(f"b{i}") for i in range(self._length)]
+        self._table = [Node(f"b{i}") for i in range(self._length)]
 
         #reset count
         self._count = 0
@@ -106,14 +104,10 @@ class table(ABC):
                     string += " => "
                     item_node = item_node.ptr
 
-
         return "\n" + string + "\n"
-    
 
 
-
-
-class linearTable(table):
+class LinearTable(Table):
 
     def _collision_method(self, slot, item):
         
@@ -122,14 +116,14 @@ class linearTable(table):
             slot = (slot + 1) % self._length
         
         # inserts new node
-        self._table[slot].ptr = node(item)
+        self._table[slot].ptr = Node(item)
 
 
 
-class quadTable(table):
+class QuadTable(Table):
 
     def _collision_method(self, slot, item):
-        new_node = node(item)
+        new_node = Node(item)
         i = 0
 
         #checks if the index has a value assigned, if so, quadratic probing occurs
@@ -141,14 +135,14 @@ class quadTable(table):
             slot = (slot + i**2) % self._length
 
 
-class chainingTable(table):
+class ChainingTable(Table):
 
     def _resize(self):
         old_table = self._table
         self._length *= 2
 
         #rebuild table with empty bucket nodes
-        self._table = [node(f'b{i}') for i in range(self._length)]
+        self._table = [Node(f'b{i}') for i in range(self._length)]
         self._count = 0  
 
         #rehash all existing values
@@ -160,7 +154,7 @@ class chainingTable(table):
 
     def _collision_method(self, slot, item):
         #create a new node to add
-        new_node = node(item)
+        new_node = Node(item)
 
         #set a temporary "next node"
         next_node = self._table[slot]
@@ -176,19 +170,19 @@ class chainingTable(table):
 values = [12, 22, 15, 25, 16]
 print(f"initial table size is {TABLE_LENGTH}")
 
-myTable = linearTable()
+myTable = LinearTable()
 
 myTable.insert(values)
 print(f'linear probing: inserting values: {values}')
 print(myTable)
 
-myTable = quadTable()
+myTable = QuadTable()
 
 myTable.insert(values)
 print(f'quadratic probing: inserting values: {values}')
 print(myTable)
 
-myTable = chainingTable()
+myTable = ChainingTable()
 
 myTable.insert(values)
 print(f'separate chaining: inserting values: {values}')
